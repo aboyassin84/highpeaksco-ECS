@@ -23,9 +23,16 @@ class ImpersonationController extends Controller
                 $query->where('id', '!=', 1)->where('role', '!=', 'admin');
             })
             ->when($q !== '', function ($query) use ($q) {
-                $query->where(function ($inner) use ($q) {
-                    $inner->where('name', 'like', '%'.$q.'%')
-                        ->orWhere('email', 'like', '%'.$q.'%');
+                $like = '%'.$q.'%';
+                $query->where(function ($inner) use ($like) {
+                    $inner->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like)
+                        ->orWhereHas('profile', function ($profile) use ($like) {
+                            $profile->where('official_name', 'like', $like)
+                                ->orWhere('job_title', 'like', $like)
+                                ->orWhere('department', 'like', $like)
+                                ->orWhere('branch', 'like', $like);
+                        });
                 });
             })
             ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")

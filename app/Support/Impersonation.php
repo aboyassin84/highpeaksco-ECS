@@ -68,13 +68,14 @@ class Impersonation
             abort(403);
         }
 
-        Auth::login($target, false);
-
-        session([
+        // Switch the authenticated user without regenerating the session.
+        // Auth::login() regenerates the session id; on some hosts the new
+        // cookie never sticks, so the next request looks logged-out — and
+        // inactive targets then get sent to /login by CheckUserStatus.
+        self::swapUser($target, [
             self::SESSION_ID => $actor->id,
             self::SESSION_NAME => $actor->name,
         ]);
-        session()->save();
 
         Log::info('Impersonation started (view only)', [
             'actor_id' => $actor->id,
@@ -97,7 +98,7 @@ class Impersonation
         session()->forget([self::SESSION_ID, self::SESSION_NAME]);
 
         if ($actor) {
-            Auth::login($actor, false);
+            self::swapUser($actor);
         }
 
         Log::info('Impersonation stopped', [
@@ -106,5 +107,17 @@ class Impersonation
         ]);
 
         return $actor;
+    }
+
+    private static function swapUser(User $user, array $extra = []): void
+    {
+        $guard = Auth::guard('web');
+
+        session()->put($guard->getName(), $user->getAuthIdentifier());
+        foreach ($extra as $key => $value) {
+            session()->put($key, $value);
+        }
+
+        $guard->setUser($user);
     }
 }

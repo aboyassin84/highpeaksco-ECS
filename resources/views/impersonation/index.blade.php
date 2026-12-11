@@ -58,8 +58,9 @@
         <p>سترى صلاحياته وقوائمه كما يراها. التنقل مفتوح. أي حفظ أو تعديل أو حذف يتوقف ولن يؤثر على المنظومة.</p>
     </div>
 
-    <form method="GET" action="{{ route('impersonation.index') }}" class="imp-search">
-        <input type="text" name="q" value="{{ $q }}" class="form-control" placeholder="بحث بالاسم أو البريد...">
+    <form method="GET" action="{{ route('impersonation.index') }}" class="imp-search" id="impSearchForm">
+        <input type="search" name="q" id="impSearchInput" value="{{ $q }}" class="form-control"
+               placeholder="ابحث بالاسم العربي أو البريد أو القسم..." autocomplete="off">
         <button class="btn btn-dark" type="submit">بحث</button>
         @if($q !== '')
             <a href="{{ route('impersonation.index') }}" class="btn btn-outline-secondary">مسح</a>
@@ -73,7 +74,8 @@
             $department = $item->profile?->department;
             $job = $item->profile?->job_title;
         @endphp
-        <div class="imp-card {{ $item->status === 'active' ? '' : 'is-off' }}">
+        <div class="imp-card {{ $item->status === 'active' ? '' : 'is-off' }}"
+             data-search="{{ mb_strtolower(trim(implode(' ', array_filter([$official, $item->name, $item->email, $department, $job])))) }}">
             <div class="imp-avatar"><i class="fas fa-user"></i></div>
             <h2 class="imp-name">{{ $official ?: $item->name }}</h2>
             <div class="imp-meta">{{ $item->email }}</div>
@@ -101,7 +103,36 @@
             </div>
         </div>
     @empty
-        <div class="text-center text-muted py-5">لا يوجد مستخدمون مطابقون</div>
+        <div class="text-center text-muted py-5" id="impEmptyServer">لا يوجد مستخدمون مطابقون</div>
     @endforelse
+    <div class="text-center text-muted py-5 d-none" id="impEmptyLive">لا يوجد مستخدمون مطابقون</div>
 </div>
+<script>
+(function () {
+    var input = document.getElementById('impSearchInput');
+    if (!input) return;
+    var cards = document.querySelectorAll('.imp-card');
+    var emptyLive = document.getElementById('impEmptyLive');
+    function norm(s) {
+        return (s || '').toString().toLowerCase()
+            .replace(/[إأآا]/g, 'ا')
+            .replace(/[ىي]/g, 'ي')
+            .replace(/ة/g, 'ه')
+            .replace(/[\u064B-\u065F\u0670]/g, '')
+            .trim();
+    }
+    function filter() {
+        var q = norm(input.value);
+        var shown = 0;
+        cards.forEach(function (card) {
+            var hay = norm(card.getAttribute('data-search'));
+            var ok = !q || hay.indexOf(q) !== -1;
+            card.classList.toggle('d-none', !ok);
+            if (ok) shown++;
+        });
+        if (emptyLive) emptyLive.classList.toggle('d-none', shown > 0 || cards.length === 0);
+    }
+    input.addEventListener('input', filter);
+})();
+</script>
 @endsection
