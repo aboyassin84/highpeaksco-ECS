@@ -379,13 +379,13 @@
         height: 100vh;
         height: 100dvh;
         width: var(--sidebar-w, 248px);
-        background: linear-gradient(180deg, #161d26 0%, #12161b 46%, #0e1218 100%);
+        background: linear-gradient(180deg, var(--asas-navy-2) 0%, var(--asas-navy) 46%, color-mix(in srgb, var(--asas-navy) 88%, #000) 100%);
         color: #fff;
         transition: width 0.3s ease;
         z-index: 11100;
         overflow-y: auto;
         box-shadow: -12px 0 40px rgba(0, 0, 0, 0.22);
-        border-left: 1px solid rgba(212, 168, 86, 0.16);
+        border-left: 1px solid color-mix(in srgb, var(--asas-gold) 22%, transparent);
         font-family: Cairo, Tajawal, sans-serif;
     }
 
@@ -412,9 +412,9 @@
         padding: 16px 14px 14px;
         text-decoration: none;
         color: inherit;
-        border-bottom: 1px solid rgba(212, 168, 86, 0.22);
+        border-bottom: 1px solid color-mix(in srgb, var(--asas-gold) 28%, transparent);
         background:
-            radial-gradient(circle at 100% 0, rgba(212,168,86,.18), transparent 42%),
+            radial-gradient(circle at 100% 0, color-mix(in srgb, var(--asas-gold) 22%, transparent), transparent 42%),
             linear-gradient(180deg, rgba(255,255,255,.04), transparent);
     }
 
@@ -426,9 +426,9 @@
         display: grid;
         place-items: center;
         overflow: hidden;
-        background: #0e1218;
-        border: 1px solid rgba(212, 168, 86, 0.45);
-        box-shadow: 0 8px 18px rgba(0,0,0,.28), inset 0 0 0 1px rgba(240,211,154,.12);
+        background: color-mix(in srgb, var(--asas-navy) 92%, #000);
+        border: 1px solid color-mix(in srgb, var(--asas-gold) 50%, transparent);
+        box-shadow: 0 8px 18px rgba(0,0,0,.28), inset 0 0 0 1px color-mix(in srgb, var(--asas-gold-light) 18%, transparent);
     }
 
     .brand-mark img {
@@ -448,7 +448,7 @@
     .brand-kicker {
         font-size: 10px;
         letter-spacing: .12em;
-        color: #c9b27a;
+        color: var(--asas-gold-light);
         font-weight: 700;
         margin-bottom: 3px;
     }
@@ -457,7 +457,7 @@
         font-size: clamp(0.92rem, 1.05vw + 0.7rem, 1.15rem);
         font-weight: 900;
         line-height: 1.3;
-        background: linear-gradient(180deg, #fff4d6, #d4a856);
+        background: linear-gradient(180deg, var(--asas-gold-light), var(--asas-gold));
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -504,8 +504,8 @@
 
     .sidebar-nav .nav-link:hover,
     .sidebar-nav .nav-link.active {
-        background: rgba(212, 168, 86, .14);
-        color: #f0d39a;
+        background: color-mix(in srgb, var(--asas-gold) 16%, transparent);
+        color: var(--asas-gold-light);
         font-weight: 700;
         box-shadow: inset -3px 0 0 var(--asas-gold, #d4a856);
     }
@@ -547,8 +547,8 @@
 
     .sidebar-nav .dropdown-item:hover {
         padding-right: 24px;
-        background: rgba(212, 168, 86, .1);
-        color: #f0d39a;
+        background: color-mix(in srgb, var(--asas-gold) 12%, transparent);
+        color: var(--asas-gold-light);
         font-weight: 700;
     }
 
@@ -558,7 +558,7 @@
         top: 15px;
         right: calc(var(--sidebar-w, 248px) + 12px);
         z-index: 11120;
-        background: #12161b;
+        background: var(--asas-navy);
         color: var(--asas-gold-light, #f0d39a);
         border: 1px solid var(--asas-gold, #d4a856);
         border-radius: 12px;

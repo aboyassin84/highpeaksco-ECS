@@ -1010,13 +1010,13 @@
         /* الهيدر الرئيسي */
         .dashboard-header {
             background:
-                radial-gradient(900px 220px at 100% 0%, rgba(212,168,86,.22), transparent 55%),
-                linear-gradient(145deg, #12161b 0%, #1b2129 70%, #161d26 100%);
+                radial-gradient(900px 220px at 100% 0%, color-mix(in srgb, var(--asas-gold) 22%, transparent), transparent 55%),
+                linear-gradient(145deg, var(--asas-navy) 0%, var(--asas-navy-2) 70%, var(--asas-navy) 100%);
             border-radius: 22px;
             padding: 28px 30px 22px;
             margin-bottom: 26px;
             color: white;
-            border: 1px solid rgba(212, 168, 86, .28);
+            border: 1px solid color-mix(in srgb, var(--asas-gold) 28%, transparent);
             box-shadow: 0 18px 40px -24px rgba(18, 22, 27, .7);
         }
 
@@ -1047,7 +1047,7 @@
             display: block;
             font-size: 11px;
             letter-spacing: .14em;
-            color: #f0d39a;
+            color: var(--asas-gold-light);
             font-weight: 800;
             margin-bottom: 4px;
         }
@@ -1063,22 +1063,26 @@
             justify-content: center;
             gap: 8px;
             text-decoration: none;
-            color: #f7e7c1;
+            color: var(--asas-gold-light);
             background: rgba(255,255,255,.05);
-            border: 1px solid rgba(212,168,86,.22);
+            border: 1px solid color-mix(in srgb, var(--asas-gold) 22%, transparent);
             border-radius: 14px;
             padding: 11px 10px;
             font-size: 13px;
             font-weight: 800;
         }
-        .dash-quick a:hover { background: rgba(212,168,86,.14); color: #fff; }
-        .dash-quick i { color: #d4a856; }
+        .dash-quick a:hover { background: color-mix(in srgb, var(--asas-gold) 16%, transparent); color: #fff; }
+        .dash-quick i { color: var(--asas-gold); }
 
         .company-name-ar {
             font-size: 1.7rem;
             font-weight: 800;
             margin: 0;
-            color: #fff4d6;
+            background: linear-gradient(180deg, #fff, var(--asas-gold-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
         }
 
         .company-name-en {
@@ -1687,8 +1691,8 @@
                 padding: 14px 14px 12px;
                 margin-bottom: 12px;
                 border-radius: 18px;
-                background: linear-gradient(160deg, #12161b 0%, #1b2129 72%);
-                border: 1px solid rgba(212,168,86,.28);
+                background: linear-gradient(160deg, var(--asas-navy) 0%, var(--asas-navy-2) 72%);
+                border: 1px solid color-mix(in srgb, var(--asas-gold) 28%, transparent);
                 box-shadow: none;
             }
 
@@ -1738,15 +1742,15 @@
                 gap: 4px;
                 place-items: center;
                 text-decoration: none;
-                color: #f7e7c1;
+                color: var(--asas-gold-light);
                 background: rgba(255,255,255,.06);
-                border: 1px solid rgba(212,168,86,.22);
+                border: 1px solid color-mix(in srgb, var(--asas-gold) 22%, transparent);
                 border-radius: 12px;
                 padding: 8px 4px;
                 font-size: 11px;
                 font-weight: 700;
             }
-            .dash-quick i { color: #d4a856; font-size: 14px; }
+            .dash-quick i { color: var(--asas-gold); font-size: 14px; }
 
             .stats-grid {
                 grid-template-columns: 1fr 1fr !important;

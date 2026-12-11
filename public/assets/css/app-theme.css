@@ -290,18 +290,18 @@ body.sidebar-expanded .app-footer {
 .table thead.table-dark,
 .table.asas-table thead,
 table.dataTable thead th {
-    background: #12161b !important;
-    color: #f0d39a !important;
-    border-color: #1b2129 !important;
+    background: var(--asas-navy) !important;
+    color: var(--asas-gold-light) !important;
+    border-color: var(--asas-navy-2) !important;
 }
 
 .btn-primary {
-    background: #12161b !important;
-    border-color: #12161b !important;
+    background: var(--asas-navy) !important;
+    border-color: var(--asas-navy) !important;
 }
 
 .btn-primary:hover {
-    background: #1b2129 !important;
+    background: var(--asas-navy-2) !important;
     border-color: var(--asas-gold) !important;
 }
 

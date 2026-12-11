@@ -10,7 +10,7 @@
         padding: 10px 16px;
         font-size: 13px;
         line-height: 1.4;
-        border-top: 1px solid rgba(212, 168, 86, .25);
+        border-top: 1px solid color-mix(in srgb, var(--asas-gold) 28%, transparent);
     }
 
     @media (max-width: 768px) {
