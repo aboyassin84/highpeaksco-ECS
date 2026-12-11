@@ -9,379 +9,165 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         :root {
-            --navy: #0c1016;
-            --navy-2: #151b24;
-            --navy-3: #1c2430;
+            --navy: #0b1018;
+            --navy-2: #141b26;
             --gold: #d4a856;
             --gold-light: #f0d39a;
             --gold-deep: #b88a33;
-            --text: #eef0f3;
-            --muted: #93a0b0;
-            --line: rgba(240, 211, 154, .22);
-            --danger: #ff8b82;
+            --paper: #f6f1e8;
+            --ink: #1c232c;
+            --muted: #6f7a88;
+            --line: rgba(184, 138, 51, .22);
+            --danger: #c45b4a;
             --safe-t: env(safe-area-inset-top, 0px);
             --safe-b: env(safe-area-inset-bottom, 0px);
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        html, body {
-            min-height: 100%;
-            min-height: 100dvh;
-            background: var(--navy);
-        }
-
-        body {
-            font-family: Cairo, Tahoma, sans-serif;
-            color: var(--text);
-            -webkit-text-size-adjust: 100%;
-            text-size-adjust: 100%;
-        }
+        html, body { min-height: 100%; min-height: 100dvh; background: var(--navy); }
+        body { font-family: Cairo, Tahoma, sans-serif; color: var(--ink); -webkit-text-size-adjust: 100%; }
 
         .app-login {
             min-height: 100dvh;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: 1fr;
             position: relative;
             overflow: hidden;
+        }
+
+        .login-hero {
+            position: relative;
+            display: none;
+            color: #eef0f3;
+            padding: 48px 56px;
             background:
-                radial-gradient(1200px 480px at 100% -10%, rgba(212, 168, 86, .18), transparent 55%),
-                radial-gradient(900px 420px at 0% 100%, rgba(59, 90, 140, .22), transparent 50%),
-                linear-gradient(180deg, #10151c 0%, #0c1016 45%, #0a0d12 100%);
-            padding:
-                max(12px, var(--safe-t))
-                18px
-                max(16px, calc(var(--safe-b) + 12px));
+                radial-gradient(900px 420px at 10% 0%, rgba(212,168,86,.22), transparent 55%),
+                linear-gradient(165deg, #161d28 0%, #0b1018 58%, #101821 100%);
+            overflow: hidden;
         }
-
-        .app-login::before {
+        .login-hero::after {
             content: "";
-            position: absolute;
-            inset: auto -20% -18% auto;
-            width: 280px;
-            height: 280px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(212,168,86,.12), transparent 70%);
-            pointer-events: none;
-        }
-
-        .mail-sky {
             position: absolute;
             inset: 0;
-            z-index: 1;
-            overflow: hidden;
+            background-image: linear-gradient(rgba(240,211,154,.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(240,211,154,.05) 1px, transparent 1px);
+            background-size: 42px 42px;
+            mask-image: radial-gradient(circle at 30% 20%, #000 0, transparent 72%);
             pointer-events: none;
         }
 
+        .mail-sky { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
         .mail-item {
-            position: absolute;
-            display: grid;
-            place-items: center;
-            color: var(--gold-light);
-            opacity: .55;
-            filter: drop-shadow(0 8px 16px rgba(0,0,0,.35));
-            animation: mailDrift linear infinite;
+            position: absolute; display: grid; place-items: center; color: var(--gold-light);
+            opacity: .5; animation: mailDrift 18s linear infinite;
         }
-
-        .mail-item i { font-size: inherit; }
-
         .mail-item.letter {
-            background: linear-gradient(180deg, #fff8e8, #f0d39a);
-            color: #6a4b16;
-            border-radius: 4px 10px 4px 4px;
-            box-shadow: 0 10px 22px rgba(0,0,0,.28);
-            opacity: .72;
+            background: linear-gradient(180deg, #fff8e8, #f0d39a); color: #6a4b16;
+            border-radius: 4px 10px 4px 4px; opacity: .7;
         }
-
         .mail-item.letter::after {
-            content: "";
-            position: absolute;
-            top: 28%;
-            right: 18%;
-            left: 18%;
-            height: 2px;
-            background: rgba(106, 75, 22, .28);
-            box-shadow: 0 6px 0 rgba(106, 75, 22, .18), 0 12px 0 rgba(106, 75, 22, .12);
+            content: ""; position: absolute; top: 28%; right: 18%; left: 18%; height: 2px;
+            background: rgba(106,75,22,.28); box-shadow: 0 6px 0 rgba(106,75,22,.16);
         }
-
-        .m1 { top: 12%; right: 8%; font-size: 28px; animation-duration: 18s; animation-delay: -2s; }
-        .m2 { top: 22%; left: 6%; font-size: 22px; animation-duration: 22s; animation-delay: -8s; }
-        .m3 { top: 58%; right: 4%; width: 34px; height: 44px; animation-duration: 16s; animation-delay: -4s; }
-        .m4 { top: 70%; left: 10%; font-size: 26px; animation-duration: 20s; animation-delay: -12s; }
-        .m5 { top: 38%; right: 14%; font-size: 18px; animation-duration: 14s; animation-delay: -6s; }
-        .m6 { bottom: 12%; right: 18%; width: 28px; height: 36px; animation-duration: 24s; animation-delay: -10s; }
-        .m7 { top: 8%; left: 22%; font-size: 20px; animation-duration: 19s; animation-delay: -1s; }
-        .m8 { bottom: 18%; left: 6%; font-size: 24px; animation-duration: 21s; animation-delay: -15s; }
-
+        .m1 { top: 14%; right: 12%; font-size: 34px; animation-duration: 20s; }
+        .m2 { top: 28%; left: 10%; font-size: 22px; animation-duration: 24s; animation-delay: -6s; }
+        .m3 { top: 62%; right: 18%; width: 38px; height: 50px; animation-duration: 16s; animation-delay: -3s; }
+        .m4 { bottom: 16%; left: 16%; font-size: 26px; animation-duration: 22s; animation-delay: -10s; }
+        .m5 { top: 46%; left: 28%; font-size: 18px; animation-duration: 15s; animation-delay: -8s; }
         @keyframes mailDrift {
-            0%   { transform: translate3d(0, 0, 0) rotate(-8deg); }
-            25%  { transform: translate3d(-18px, -28px, 0) rotate(6deg); }
-            50%  { transform: translate3d(12px, -52px, 0) rotate(-4deg); }
-            75%  { transform: translate3d(-10px, -24px, 0) rotate(10deg); }
-            100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+            0%,100% { transform: translate3d(0,0,0) rotate(-6deg); }
+            50% { transform: translate3d(14px,-40px,0) rotate(8deg); }
         }
 
-        .login-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 4px 2px 8px;
-            position: relative;
-            z-index: 2;
+        .hero-inner { position: relative; z-index: 2; max-width: 460px; margin: auto 0; }
+        .hero-kicker {
+            display: inline-flex; gap: 8px; align-items: center;
+            font-size: 12px; font-weight: 800; letter-spacing: .16em;
+            color: var(--gold-light); border: 1px solid var(--line);
+            padding: 6px 12px; border-radius: 999px; margin-bottom: 22px;
         }
-
-        .login-chip {
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: .14em;
-            color: var(--gold-light);
-            background: rgba(212, 168, 86, .1);
-            border: 1px solid var(--line);
-            border-radius: 999px;
-            padding: 6px 12px;
-        }
-
-        .login-stage {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            max-width: 440px;
-            width: 100%;
-            margin: 0 auto;
-            position: relative;
-            z-index: 2;
-        }
-
-        .brand {
-            text-align: center;
-            margin-bottom: 22px;
-        }
-
-        .brand-logo {
-            width: 132px;
-            height: 132px;
-            margin: 0 auto 16px;
-            border-radius: 32px;
-            overflow: hidden;
-            background: transparent;
-            box-shadow:
-                0 18px 40px rgba(0, 0, 0, .35),
-                0 0 0 6px rgba(212, 168, 86, .08);
-            display: grid;
-            place-items: center;
-        }
-
-        .brand-logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .brand h1 {
-            font-size: clamp(1.2rem, 5.6vw, 1.7rem);
-            font-weight: 900;
-            line-height: 1.35;
+        .hero-inner h1 {
+            font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 900; line-height: 1.35;
             background: linear-gradient(180deg, #fff4d6, #d4a856);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            -webkit-text-fill-color: transparent;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            -webkit-text-fill-color: transparent; margin-bottom: 10px;
+        }
+        .hero-inner p { color: #9aa6b4; font-size: 1.02rem; line-height: 1.8; margin-bottom: 28px; }
+        .hero-points { display: grid; gap: 12px; }
+        .hero-points li {
+            list-style: none; display: flex; gap: 12px; align-items: center;
+            color: #d7dde5; font-weight: 700; font-size: .95rem;
+        }
+        .hero-points i {
+            width: 36px; height: 36px; display: grid; place-items: center;
+            border-radius: 10px; background: rgba(212,168,86,.12); color: var(--gold);
         }
 
-        .brand p {
-            margin-top: 6px;
-            color: var(--muted);
-            font-size: .95rem;
-            font-weight: 700;
+        .login-panel {
+            display: flex; flex-direction: column; justify-content: center;
+            padding: max(20px, var(--safe-t)) 22px max(20px, calc(var(--safe-b) + 16px));
+            background: var(--paper);
+            position: relative; z-index: 2;
         }
+        .panel-inner { width: 100%; max-width: 420px; margin: 0 auto; }
+        .mobile-brand { text-align: center; margin-bottom: 22px; }
+        .mobile-brand img {
+            width: 96px; height: 96px; object-fit: contain; border-radius: 24px;
+            box-shadow: 0 16px 40px rgba(18,22,27,.18);
+        }
+        .mobile-brand h2 { margin-top: 12px; font-size: 1.25rem; color: var(--navy); }
+        .mobile-brand span { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; }
 
-        .brand small {
-            display: block;
-            margin-top: 4px;
-            color: #6f7a88;
-            font-size: .78rem;
-        }
-
-        .login-sheet {
-            background: rgba(18, 22, 27, .78);
-            border: 1px solid var(--line);
-            border-radius: 28px;
-            padding: 22px 18px 18px;
-            backdrop-filter: blur(18px);
-            box-shadow:
-                inset 0 1px 0 rgba(255,255,255,.08),
-                0 24px 50px rgba(0,0,0,.35);
-        }
+        .panel-title { font-size: 1.45rem; font-weight: 900; color: var(--navy); margin-bottom: 6px; }
+        .panel-sub { color: var(--muted); margin-bottom: 22px; font-weight: 600; }
 
         .login-alert {
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-            padding: 12px 14px;
-            margin-bottom: 16px;
-            border-radius: 14px;
-            background: rgba(255, 139, 130, .1);
-            border: 1px solid rgba(255, 139, 130, .28);
-            color: var(--danger);
-            font-size: .88rem;
-            line-height: 1.55;
+            display: flex; gap: 10px; padding: 12px 14px; margin-bottom: 16px;
+            border-radius: 12px; background: #fdecea; color: var(--danger);
+            border: 1px solid #f3c4bc; font-size: .88rem;
         }
-
         .field { margin-bottom: 14px; }
-
-        .field label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: .86rem;
-            font-weight: 700;
-            color: #d7dde5;
-        }
-
+        .field label { display: block; margin-bottom: 7px; font-size: .86rem; font-weight: 800; color: #31404f; }
         .control { position: relative; }
-
-        .control .lead,
-        .control .toggle {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 44px;
-            height: 44px;
-            display: grid;
-            place-items: center;
-            color: var(--gold);
-            background: none;
-            border: 0;
+        .control .lead, .control .toggle {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 44px; height: 44px; display: grid; place-items: center;
+            color: var(--gold-deep); background: none; border: 0;
         }
-
         .control .lead { right: 2px; pointer-events: none; }
         .control .toggle { left: 2px; color: var(--muted); cursor: pointer; }
-
         .control input {
-            width: 100%;
-            height: 54px;
-            padding: 0 48px;
-            border-radius: 16px;
-            border: 1px solid rgba(255,255,255,.1);
-            background: rgba(255,255,255,.05);
-            color: var(--text);
-            font: inherit;
-            font-size: 16px;
-            text-align: center;
-            appearance: none;
-            -webkit-appearance: none;
+            width: 100%; height: 54px; padding: 0 48px; border-radius: 14px;
+            border: 1px solid #e2d6c2; background: #fff; color: var(--ink);
+            font: inherit; font-size: 16px; text-align: center;
         }
-
-        .control input[name="login"],
-        .control input[name="password"] {
-            direction: ltr;
-            unicode-bidi: plaintext;
-        }
-
-        .control input:focus {
-            outline: none;
-            border-color: var(--gold);
-            box-shadow: 0 0 0 3px rgba(212, 168, 86, .22);
-            background: rgba(255,255,255,.08);
-        }
-
+        .control input[name="login"], .control input[name="password"] { direction: ltr; unicode-bidi: plaintext; }
+        .control input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(212,168,86,.18); }
         .control input.invalid { border-color: var(--danger); }
-
-        .control input:-webkit-autofill {
-            -webkit-text-fill-color: var(--text);
-            -webkit-box-shadow: 0 0 0 40px #1b2129 inset;
-            caret-color: var(--text);
-        }
-
         .field-error { margin-top: 6px; color: var(--danger); font-size: .78rem; }
-
-        .remember {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-height: 44px;
-            margin: 4px 0 16px;
-        }
-
-        .remember input {
-            width: 20px;
-            height: 20px;
-            accent-color: var(--gold);
-        }
-
-        .remember label {
-            font-size: .92rem;
-            font-weight: 700;
-            color: #d7dde5;
-        }
-
+        .remember { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 2px 0 16px; }
+        .remember input { width: 18px; height: 18px; accent-color: var(--gold); }
+        .remember label { font-size: .92rem; font-weight: 700; color: #31404f; }
         .login-btn {
-            width: 100%;
-            height: 56px;
-            border: 0;
-            border-radius: 16px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            font: inherit;
-            font-size: 1.05rem;
-            font-weight: 800;
-            color: #1a1407;
-            cursor: pointer;
-            background: linear-gradient(180deg, var(--gold-light), var(--gold) 46%, var(--gold-deep));
-            box-shadow: 0 14px 28px -12px rgba(212, 168, 86, .7);
+            width: 100%; height: 54px; border: 0; border-radius: 14px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            font: inherit; font-size: 1.05rem; font-weight: 800; color: #1a1407; cursor: pointer;
+            background: linear-gradient(180deg, var(--gold-light), var(--gold) 48%, var(--gold-deep));
+            box-shadow: 0 12px 24px -12px rgba(184,138,51,.7);
         }
-
-        .login-btn:active { transform: translateY(1px); }
         .login-btn[disabled] { opacity: .7; cursor: progress; }
-
-        .spinner {
-            display: none;
-            width: 18px;
-            height: 18px;
-            border: 2px solid rgba(26, 20, 7, .28);
-            border-top-color: #1a1407;
-            border-radius: 50%;
-            animation: spin .7s linear infinite;
-        }
-
+        .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(26,20,7,.28); border-top-color: #1a1407; border-radius: 50%; animation: spin .7s linear infinite; }
         .login-btn.loading .spinner { display: inline-block; }
         @keyframes spin { to { transform: rotate(360deg); } }
+        .login-foot { margin-top: 22px; text-align: center; color: #8a8174; font-size: 12px; }
 
-        .login-foot {
-            margin-top: 18px;
-            text-align: center;
-            color: #6f7a88;
-            font-size: 12px;
-            line-height: 1.5;
+        @media (min-width: 960px) {
+            .app-login { grid-template-columns: 1.08fr .92fr; }
+            .login-hero { display: flex; }
+            .mobile-brand { display: none; }
+            .login-panel { padding: 48px 56px; }
         }
-
-        @media (min-width: 768px) {
-            .app-login {
-                align-items: center;
-                justify-content: center;
-                padding: 40px 24px;
-            }
-            .login-top { display: none; }
-            .m3, .m6 { width: 42px; height: 54px; }
-            .m1, .m4 { font-size: 34px; }
-            .login-stage { flex: none; }
-            .login-sheet { padding: 28px 26px 22px; }
-            .brand-logo { width: 108px; height: 108px; }
-        }
-
-        @media (max-height: 700px) and (max-width: 767.98px) {
-            .brand-logo { width: 92px; height: 92px; border-radius: 24px; margin-bottom: 10px; }
-            .brand { margin-bottom: 12px; }
-            .brand small { display: none; }
-            .login-sheet { padding: 16px 14px 14px; }
-            .control input, .login-btn { height: 50px; }
-        }
-
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation: none !important; transition: none !important; }
+            *, *::before, *::after { animation: none !important; }
         }
     </style>
 </head>
@@ -389,34 +175,37 @@
     @include('partials.pwa-splash')
 
     <div class="app-login">
-        <div class="mail-sky" aria-hidden="true">
-            <span class="mail-item m1"><i class="fas fa-envelope-open-text"></i></span>
-            <span class="mail-item m2"><i class="fas fa-paper-plane"></i></span>
-            <span class="mail-item letter m3"></span>
-            <span class="mail-item m4"><i class="fas fa-envelope"></i></span>
-            <span class="mail-item m5"><i class="fas fa-file-alt"></i></span>
-            <span class="mail-item letter m6"></span>
-            <span class="mail-item m7"><i class="fas fa-inbox"></i></span>
-            <span class="mail-item m8"><i class="fas fa-stamp"></i></span>
-        </div>
-        <div class="login-top">
-            <span class="login-chip">ECS</span>
-            <span class="login-chip">دخول آمن</span>
-        </div>
-
-        <main class="login-stage">
-            <div class="brand">
-                <div class="brand-logo">
-                        <img src="{{ asset('img/logoo.png') }}?v=hp2" alt="{{ config('app.company_name') }}">
-                </div>
-                <h1>{{ config('app.company_name') }}</h1>
-                <p>منظومة المراسلات الإلكترونية</p>
-                @if(config('app.company_name_en'))
-                    <small>{{ config('app.company_name_en') }}</small>
-                @endif
+        <aside class="login-hero">
+            <div class="mail-sky" aria-hidden="true">
+                <span class="mail-item m1"><i class="fas fa-envelope-open-text"></i></span>
+                <span class="mail-item m2"><i class="fas fa-paper-plane"></i></span>
+                <span class="mail-item letter m3"></span>
+                <span class="mail-item m4"><i class="fas fa-envelope"></i></span>
+                <span class="mail-item m5"><i class="fas fa-file-alt"></i></span>
             </div>
+            <div class="hero-inner">
+                <div class="hero-kicker">ECS · منظومة المراسلات</div>
+                <h1>{{ config('app.company_name') }}</h1>
+                <p>منصة موحّدة لإرسال الوثائق، تتبّع الوارد، والردود الرسمية داخل الشركة.</p>
+                <ul class="hero-points">
+                    <li><i class="fas fa-inbox"></i> صندوق وارد وصادر مؤرشف</li>
+                    <li><i class="fas fa-file-signature"></i> مذكرات وقرارات معتمدة</li>
+                    <li><i class="fas fa-shield-halved"></i> دخول آمن بصلاحيات محددة</li>
+                </ul>
+            </div>
+        </aside>
 
-            <div class="login-sheet">
+        <main class="login-panel">
+            <div class="panel-inner">
+                <div class="mobile-brand">
+                    <img src="{{ asset('img/logoo.png') }}?v=hp2" alt="{{ config('app.company_name') }}">
+                    <h2>{{ config('app.company_name') }}</h2>
+                    <span>منظومة المراسلات الإلكترونية</span>
+                </div>
+
+                <div class="panel-title">تسجيل الدخول</div>
+                <p class="panel-sub">أدخل بيانات حسابك للمتابعة إلى لوحة التحكم.</p>
+
                 @if (session('error') || $errors->any())
                     <div class="login-alert" role="alert">
                         <i class="fas fa-circle-exclamation"></i>
@@ -426,7 +215,6 @@
 
                 <form method="POST" action="{{ route('login') }}" id="loginForm" novalidate>
                     @csrf
-
                     <div class="field">
                         <label for="login">البريد أو اسم المستخدم</label>
                         <div class="control">
@@ -438,7 +226,6 @@
                         </div>
                         @error('login') <div class="field-error">{{ $message }}</div> @enderror
                     </div>
-
                     <div class="field">
                         <label for="password">كلمة المرور</label>
                         <div class="control">
@@ -453,21 +240,16 @@
                         </div>
                         @error('password') <div class="field-error">{{ $message }}</div> @enderror
                     </div>
-
                     <div class="remember">
                         <input id="remember_me" type="checkbox" name="remember" value="1">
                         <label for="remember_me">تذكرني على هذا الجهاز</label>
                     </div>
-
                     <button type="submit" class="login-btn" id="submitBtn">
                         <span class="spinner" aria-hidden="true"></span>
                         <span id="btnText">دخول المنظومة</span>
                     </button>
                 </form>
-            </div>
-
-            <div class="login-foot">
-                جميع الحقوق محفوظة &copy; {{ date('Y') }} {{ config('app.company_name') }}
+                <div class="login-foot">جميع الحقوق محفوظة &copy; {{ date('Y') }} {{ config('app.company_name') }}</div>
             </div>
         </main>
     </div>
@@ -479,14 +261,12 @@
             var form = document.getElementById('loginForm');
             var btn = document.getElementById('submitBtn');
             var btnText = document.getElementById('btnText');
-
             toggle.addEventListener('click', function () {
                 var show = pwd.type === 'password';
                 pwd.type = show ? 'text' : 'password';
                 toggle.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
                 toggle.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
             });
-
             form.addEventListener('submit', function () {
                 btn.disabled = true;
                 btn.classList.add('loading');

@@ -29,11 +29,9 @@
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}?v=hp2">
 
-    <!-- App Styles -->
-    <!--@vite(['resources/css/' . (app()->getLocale() === 'ar' ? 'rtl' : 'ltr') . '.css'])-->
 
     <link rel="stylesheet" href="{{ asset('/assets/css/rtl.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app-theme.css') }}?v=nav6">
+    <link rel="stylesheet" href="{{ asset('assets/css/app-theme.css') }}?v=nav7">
     <link rel="stylesheet" href="{{ asset('assets/css/app-mobile.css') }}?v=5">
     @include('layouts.prefs')
 </head>

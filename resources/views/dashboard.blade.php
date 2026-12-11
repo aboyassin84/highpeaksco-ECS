@@ -642,7 +642,13 @@
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
         
-        .click-indicator {
+        .click-indicator,
+        .section-click-indicator,
+        .item-click-indicator {
+            display: none !important;
+        }
+
+        .click-indicator-off {
             position: absolute;
             bottom: 15px;
             left: 15px;
@@ -1003,12 +1009,15 @@
 
         /* الهيدر الرئيسي */
         .dashboard-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 30px;
+            background:
+                radial-gradient(900px 220px at 100% 0%, rgba(212,168,86,.22), transparent 55%),
+                linear-gradient(145deg, #12161b 0%, #1b2129 70%, #161d26 100%);
+            border-radius: 22px;
+            padding: 28px 30px 22px;
+            margin-bottom: 26px;
             color: white;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(212, 168, 86, .28);
+            box-shadow: 0 18px 40px -24px rgba(18, 22, 27, .7);
         }
 
         .header-content {
@@ -1035,21 +1044,41 @@
         }
 
         .dash-kicker {
-            display: none;
+            display: block;
             font-size: 11px;
-            letter-spacing: .12em;
+            letter-spacing: .14em;
             color: #f0d39a;
-            font-weight: 700;
+            font-weight: 800;
+            margin-bottom: 4px;
         }
         .dash-quick {
-            display: none;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 18px;
         }
+        .dash-quick a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #f7e7c1;
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(212,168,86,.22);
+            border-radius: 14px;
+            padding: 11px 10px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .dash-quick a:hover { background: rgba(212,168,86,.14); color: #fff; }
+        .dash-quick i { color: #d4a856; }
 
         .company-name-ar {
-            font-size: 2rem;
+            font-size: 1.7rem;
             font-weight: 800;
             margin: 0;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            color: #fff4d6;
         }
 
         .company-name-en {
@@ -1063,10 +1092,10 @@
             display: flex;
             align-items: center;
             gap: 15px;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 15px 25px;
-            border-radius: 15px;
-            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.06);
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(240, 211, 154, .18);
         }
 
         .welcome-icon {
@@ -1097,14 +1126,15 @@
         }
 
         .stat-card {
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 22px 20px;
             display: flex;
             align-items: center;
-            gap: 20px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s ease;
+            gap: 16px;
+            box-shadow: 0 10px 28px -22px rgba(18, 22, 27, .55);
+            border: 1px solid rgba(18, 22, 27, .06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
             position: relative;
             overflow: hidden;
             text-decoration: none;
@@ -1112,8 +1142,8 @@
         }
 
         .stat-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 16px 32px -20px rgba(18, 22, 27, .5);
         }
 
         .stat-card.sent-documents {
