@@ -15,4 +15,5 @@ window.ASAS_SOUND_URLS = {
     } catch (e) {}
 })();
 </script>
-<script src="{{ asset('assets/js/asas-prefs.js') }}"></script>
+<script src="{{ asset('assets/js/asas-prefs.js') }}?v=hp3"
+        onerror="this.onerror=null;this.src='{{ asset('js/asas-prefs.js') }}?v=hp3'"></script>
