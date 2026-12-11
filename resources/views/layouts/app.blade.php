@@ -40,7 +40,7 @@
     <script>window.ECS_IMPERSONATING = @json(!empty($impersonating));</script>
     @include('partials.pwa-splash')
     @include('partials.pwa-gate')
-    <div class="flex-grow-1">
+    <div class="flex-grow-1"> 
         @include('layouts.navigation')
 
         <main class="app-main" id="appMain">
