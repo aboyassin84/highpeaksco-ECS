@@ -37,36 +37,64 @@
                 linear-gradient(180deg, #121821 0%, #0a0e14 55%, #070a0e 100%);
         }
 
-        /* أرشيف وثائق يتحرك في العمق */
-        .archive { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+        .archive {
+            position: absolute; inset: 0; pointer-events: none; z-index: 0;
+            perspective: 900px;
+            mask-image: radial-gradient(ellipse at center, transparent 18%, #000 58%);
+        }
         .sheet {
             position: absolute;
-            width: 118px; height: 150px;
-            background: linear-gradient(180deg, rgba(255,248,232,.09), rgba(212,168,86,.05));
-            border: 1px solid rgba(240,211,154,.16);
-            border-radius: 4px 12px 4px 4px;
-            box-shadow: 0 18px 40px rgba(0,0,0,.28);
-            animation: drift 28s ease-in-out infinite;
+            width: 110px; height: 142px;
+            background:
+                linear-gradient(180deg, rgba(255,248,232,.14), rgba(18,24,32,.35)),
+                repeating-linear-gradient(180deg, transparent 0 18px, rgba(240,211,154,.07) 18px 19px);
+            border: 1px solid rgba(240,211,154,.2);
+            border-radius: 3px 14px 3px 3px;
+            box-shadow: 0 20px 40px rgba(0,0,0,.32), inset 0 0 0 1px rgba(255,255,255,.04);
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
         }
-        .sheet::before, .sheet::after {
-            content: ""; position: absolute; right: 14px; left: 14px; height: 2px;
-            background: rgba(240,211,154,.18);
+        .sheet::before {
+            content: ""; position: absolute; top: 12px; right: 12px; width: 28px; height: 28px;
+            border: 1.5px solid rgba(212,168,86,.35); border-radius: 50%;
         }
-        .sheet::before { top: 28%; }
-        .sheet::after { top: 38%; box-shadow: 0 12px 0 rgba(240,211,154,.12), 0 24px 0 rgba(240,211,154,.08); }
+        .sheet::after {
+            content: ""; position: absolute; right: 14px; left: 14px; top: 48px; height: 2px;
+            background: rgba(240,211,154,.2);
+            box-shadow: 0 10px 0 rgba(240,211,154,.12), 0 20px 0 rgba(240,211,154,.1), 0 30px 0 rgba(240,211,154,.08);
+        }
         .sheet b {
             position: absolute; bottom: 12px; right: 10px; left: 10px;
-            font-size: 9px; letter-spacing: .08em; color: rgba(240,211,154,.45);
-            font-weight: 700; text-align: center;
+            font-size: 9px; letter-spacing: .1em; color: rgba(240,211,154,.5);
+            font-weight: 800; text-align: center;
         }
-        .s1 { top: 8%; right: 6%; transform: rotate(-12deg); animation-duration: 26s; }
-        .s2 { top: 18%; left: 5%; transform: rotate(9deg); animation-duration: 32s; animation-delay: -8s; width: 96px; height: 124px; }
-        .s3 { bottom: 10%; right: 8%; transform: rotate(7deg); animation-duration: 24s; animation-delay: -4s; }
-        .s4 { bottom: 16%; left: 7%; transform: rotate(-8deg); animation-duration: 30s; animation-delay: -12s; width: 88px; height: 112px; }
-        .s5 { top: 42%; right: 3%; transform: rotate(14deg); animation-duration: 22s; animation-delay: -16s; width: 72px; height: 96px; opacity: .7; }
-        @keyframes drift {
-            0%,100% { translate: 0 0; }
-            50% { translate: 12px -28px; }
+        .far { filter: blur(.4px); opacity: .38; }
+        .mid { opacity: .55; }
+        .near { opacity: .72; }
+
+        .s1 { top: 6%; right: -4%; animation: flyRtl 34s linear infinite; }
+        .s2 { top: 22%; left: -8%; width: 92px; height: 118px; animation: flyLtr 38s linear infinite; animation-delay: -12s; }
+        .s3 { bottom: 8%; right: -6%; animation: flyRtl 30s linear infinite; animation-delay: -8s; }
+        .s4 { bottom: 18%; left: -5%; width: 84px; height: 108px; animation: flyLtr 36s linear infinite; animation-delay: -20s; }
+        .s5 { top: 40%; right: -10%; width: 70px; height: 92px; animation: flyRtl 28s linear infinite; animation-delay: -16s; }
+        .s6 { top: 12%; left: 18%; width: 64px; height: 84px; animation: riseAway 22s ease-in-out infinite; animation-delay: -6s; }
+        .s7 { bottom: 12%; right: 16%; width: 76px; height: 98px; animation: riseAway 26s ease-in-out infinite; animation-delay: -14s; }
+
+        @keyframes flyRtl {
+            0%   { transform: translate3d(18vw, 8px, -80px) rotate(-14deg); opacity: 0; }
+            12%  { opacity: .55; }
+            88%  { opacity: .55; }
+            100% { transform: translate3d(-92vw, -40px, 40px) rotate(10deg); opacity: 0; }
+        }
+        @keyframes flyLtr {
+            0%   { transform: translate3d(-16vw, 0, -60px) rotate(11deg); opacity: 0; }
+            14%  { opacity: .5; }
+            86%  { opacity: .5; }
+            100% { transform: translate3d(90vw, -28px, 20px) rotate(-8deg); opacity: 0; }
+        }
+        @keyframes riseAway {
+            0%,100% { transform: translate3d(0, 18px, -40px) rotate(-6deg); opacity: .15; }
+            50% { transform: translate3d(10px, -34px, 30px) rotate(8deg); opacity: .5; }
         }
 
         /* الوثيقة الرسمية */
@@ -89,20 +117,38 @@
             background: linear-gradient(180deg, rgba(212,168,86,.1), transparent);
             border-bottom: 1px solid rgba(212,168,86,.16);
         }
-        .seal {
-            position: relative; width: 72px; height: 72px; flex: 0 0 72px;
-            border-radius: 50%;
+        .mark {
+            position: relative;
+            width: 78px; height: 78px; flex: 0 0 78px;
             display: grid; place-items: center;
-            background: #0e1218;
-            border: 2px solid rgba(212,168,86,.55);
-            box-shadow: 0 0 0 6px rgba(212,168,86,.08), 0 10px 24px rgba(0,0,0,.35);
-            animation: sealPulse 5.5s ease-in-out infinite;
         }
-        .seal img { width: 58px; height: 58px; object-fit: contain; border-radius: 50%; }
-        @keyframes sealPulse {
-            0%,100% { box-shadow: 0 0 0 6px rgba(212,168,86,.08), 0 10px 24px rgba(0,0,0,.35); }
-            50% { box-shadow: 0 0 0 10px rgba(212,168,86,.16), 0 10px 24px rgba(0,0,0,.35); }
+        .mark .orbit,
+        .mark .orbit-2 {
+            position: absolute; inset: -9px;
+            border-radius: 24px;
+            pointer-events: none;
         }
+        .mark .orbit {
+            border: 1px dashed rgba(240,211,154,.55);
+            animation: orbitSpin 18s linear infinite;
+        }
+        .mark .orbit-2 {
+            inset: -15px;
+            border: 1px solid rgba(212,168,86,.18);
+            border-radius: 28px;
+            animation: orbitSpin 28s linear infinite reverse;
+        }
+        .mark-plate {
+            width: 78px; height: 78px; border-radius: 20px; overflow: hidden;
+            padding: 3px;
+            background: linear-gradient(145deg, #f4e2b3, #b88a33 46%, #7c5c1c);
+            box-shadow: 0 12px 28px rgba(0,0,0,.4), 0 0 0 1px rgba(240,211,154,.35);
+        }
+        .mark-plate img {
+            width: 100%; height: 100%; object-fit: contain; display: block;
+            border-radius: 17px; background: #10141b;
+        }
+        @keyframes orbitSpin { to { transform: rotate(360deg); } }
         .letterhead h1 {
             font-size: clamp(1.05rem, 4.4vw, 1.32rem); font-weight: 900; line-height: 1.35;
             background: linear-gradient(180deg, #fff4d6, #d4a856);
@@ -178,8 +224,10 @@
         @media (min-width: 768px) {
             .dossier { width: 500px; border-radius: 26px; }
             .letterhead { padding: 26px 28px 18px; gap: 16px; }
-            .seal { width: 84px; height: 84px; flex-basis: 84px; }
-            .seal img { width: 68px; height: 68px; }
+            .mark, .mark-plate { width: 92px; height: 92px; }
+            .mark { flex-basis: 92px; }
+            .mark-plate { border-radius: 24px; }
+            .mark-plate img { border-radius: 21px; }
             .body { padding: 22px 28px 26px; }
             .sheet { opacity: 1; }
             .s1, .s3 { width: 140px; height: 178px; }
@@ -189,15 +237,18 @@
             .stage { padding: 40px; }
         }
         @media (max-width: 599.98px) {
-            .s5, .s2 { display: none; }
-            .archive { opacity: .55; }
+            .s5, .s2, .s6 { display: none; }
+            .archive { opacity: .7; }
             .letterhead { padding: 18px 16px 14px; }
             .body { padding: 16px; }
             .ref-row { padding: 8px 16px; }
         }
         @media (max-height: 700px) and (max-width: 767.98px) {
-            .seal { width: 58px; height: 58px; flex-basis: 58px; }
-            .seal img { width: 46px; height: 46px; }
+            .mark, .mark-plate { width: 62px; height: 62px; }
+            .mark { flex-basis: 62px; }
+            .mark-plate { border-radius: 16px; }
+            .mark-plate img { border-radius: 13px; }
+            .mark .orbit-2 { display: none; }
             .kicker { display: none; }
             .control input, .login-btn { height: 48px; }
         }
@@ -211,17 +262,23 @@
 
     <div class="stage">
         <div class="archive" aria-hidden="true">
-            <span class="sheet s1"><b>S-GEN-2026</b></span>
-            <span class="sheet s2"><b>وارد</b></span>
-            <span class="sheet s3"><b>صادر</b></span>
-            <span class="sheet s4"><b>مذكرة</b></span>
-            <span class="sheet s5"><b>CC</b></span>
+            <span class="sheet far s1"><b>S-GEN-2026</b></span>
+            <span class="sheet mid s2"><b>وارد</b></span>
+            <span class="sheet near s3"><b>صادر</b></span>
+            <span class="sheet mid s4"><b>مذكرة</b></span>
+            <span class="sheet far s5"><b>CC</b></span>
+            <span class="sheet far s6"><b>رد</b></span>
+            <span class="sheet mid s7"><b>أرشيف</b></span>
         </div>
 
         <main class="dossier">
             <header class="letterhead">
-                <div class="seal">
-                    <img src="{{ asset('img/logoo.png') }}?v=hp2" alt="{{ config('app.company_name') }}">
+                <div class="mark">
+                    <span class="orbit"></span>
+                    <span class="orbit-2"></span>
+                    <div class="mark-plate">
+                        <img src="{{ asset('img/logoo.png') }}?v=hp2" alt="{{ config('app.company_name') }}">
+                    </div>
                 </div>
                 <div>
                     <h1>{{ config('app.company_name') }}</h1>
