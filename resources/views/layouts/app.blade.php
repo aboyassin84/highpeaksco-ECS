@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/app-mobile.css') }}?v=5">
     @include('layouts.prefs')
 </head>
-
+ 
 <body class="d-flex flex-column min-vh-100 app-shell {{ !empty($impersonating) ? 'is-impersonating' : '' }}">
     <script>window.ECS_IMPERSONATING = @json(!empty($impersonating));</script>
     @include('partials.pwa-splash')
