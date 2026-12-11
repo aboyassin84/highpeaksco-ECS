@@ -10,7 +10,6 @@ body {
     direction: rtl;
     text-align: right;
     font-family: 'Cairo', sans-serif;
-    padding-top: 56px; /* ترك مساحة في الأعلى لأن النافبار ثابت */
 }
 
 /* تنسيق الحقول */

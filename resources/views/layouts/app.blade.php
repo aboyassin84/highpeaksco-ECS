@@ -30,7 +30,7 @@
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}?v=hp2">
 
 
-    <link rel="stylesheet" href="{{ asset('/assets/css/rtl.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/rtl.css') }}?v=hp3">
     <link rel="stylesheet" href="{{ asset('assets/css/app-theme.css') }}?v=nav7">
     <link rel="stylesheet" href="{{ asset('assets/css/app-mobile.css') }}?v=5">
     @include('layouts.prefs')
