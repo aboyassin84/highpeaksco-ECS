@@ -66,6 +66,62 @@
             pointer-events: none;
         }
 
+        .mail-sky {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .mail-item {
+            position: absolute;
+            display: grid;
+            place-items: center;
+            color: var(--gold-light);
+            opacity: .55;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,.35));
+            animation: mailDrift linear infinite;
+        }
+
+        .mail-item i { font-size: inherit; }
+
+        .mail-item.letter {
+            background: linear-gradient(180deg, #fff8e8, #f0d39a);
+            color: #6a4b16;
+            border-radius: 4px 10px 4px 4px;
+            box-shadow: 0 10px 22px rgba(0,0,0,.28);
+            opacity: .72;
+        }
+
+        .mail-item.letter::after {
+            content: "";
+            position: absolute;
+            top: 28%;
+            right: 18%;
+            left: 18%;
+            height: 2px;
+            background: rgba(106, 75, 22, .28);
+            box-shadow: 0 6px 0 rgba(106, 75, 22, .18), 0 12px 0 rgba(106, 75, 22, .12);
+        }
+
+        .m1 { top: 12%; right: 8%; font-size: 28px; animation-duration: 18s; animation-delay: -2s; }
+        .m2 { top: 22%; left: 6%; font-size: 22px; animation-duration: 22s; animation-delay: -8s; }
+        .m3 { top: 58%; right: 4%; width: 34px; height: 44px; animation-duration: 16s; animation-delay: -4s; }
+        .m4 { top: 70%; left: 10%; font-size: 26px; animation-duration: 20s; animation-delay: -12s; }
+        .m5 { top: 38%; right: 14%; font-size: 18px; animation-duration: 14s; animation-delay: -6s; }
+        .m6 { bottom: 12%; right: 18%; width: 28px; height: 36px; animation-duration: 24s; animation-delay: -10s; }
+        .m7 { top: 8%; left: 22%; font-size: 20px; animation-duration: 19s; animation-delay: -1s; }
+        .m8 { bottom: 18%; left: 6%; font-size: 24px; animation-duration: 21s; animation-delay: -15s; }
+
+        @keyframes mailDrift {
+            0%   { transform: translate3d(0, 0, 0) rotate(-8deg); }
+            25%  { transform: translate3d(-18px, -28px, 0) rotate(6deg); }
+            50%  { transform: translate3d(12px, -52px, 0) rotate(-4deg); }
+            75%  { transform: translate3d(-10px, -24px, 0) rotate(10deg); }
+            100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+        }
+
         .login-top {
             display: flex;
             align-items: center;
@@ -309,6 +365,8 @@
                 padding: 40px 24px;
             }
             .login-top { display: none; }
+            .m3, .m6 { width: 42px; height: 54px; }
+            .m1, .m4 { font-size: 34px; }
             .login-stage { flex: none; }
             .login-sheet { padding: 28px 26px 22px; }
             .brand-logo { width: 108px; height: 108px; }
@@ -331,6 +389,16 @@
     @include('partials.pwa-splash')
 
     <div class="app-login">
+        <div class="mail-sky" aria-hidden="true">
+            <span class="mail-item m1"><i class="fas fa-envelope-open-text"></i></span>
+            <span class="mail-item m2"><i class="fas fa-paper-plane"></i></span>
+            <span class="mail-item letter m3"></span>
+            <span class="mail-item m4"><i class="fas fa-envelope"></i></span>
+            <span class="mail-item m5"><i class="fas fa-file-alt"></i></span>
+            <span class="mail-item letter m6"></span>
+            <span class="mail-item m7"><i class="fas fa-inbox"></i></span>
+            <span class="mail-item m8"><i class="fas fa-stamp"></i></span>
+        </div>
         <div class="login-top">
             <span class="login-chip">ECS</span>
             <span class="login-chip">دخول آمن</span>
