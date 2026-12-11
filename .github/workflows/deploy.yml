@@ -11,11 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup SSH
+      # 1. إعداد المفتاح باستخدام إجراء جاهز (أكثر أماناً)
+      - name: Setup SSH Agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Add server to known_hosts
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
       - name: Show remote home
@@ -35,6 +39,11 @@ jobs:
           SSH_CMD="ssh -p ${{ secrets.SSH_PORT }}"
           DIR="highpeaksco/ECS"
           echo "Uploading to ~/$DIR"
+
+          # تأكد من إنشاء المجلد على الخادم قبل الرفع (لتجنب فشل rsync)
+          $SSH_CMD $HOST "mkdir -p ~/$DIR"
+
+          # استخدام rsync (الوكيل سيقوم بتمرير المفتاح تلقائياً)
           rsync -rlzct --no-perms -e "$SSH_CMD" \
             --exclude='/.git/' --exclude='/.github/' --exclude='/.env' \
             --exclude='/node_modules/' --exclude='/vendor/' \
