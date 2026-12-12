@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    @include('partials.og-meta')
     @include('partials.pwa-head')
     <title>تسجيل الدخول — {{ config('app.company_name') }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -293,7 +294,7 @@
             </div>
 
             <div class="body">
-                <p class="kicker">للوصول إلى الأرشيف والمراسلات الرسمية، أكّد هويتك أدناه. هذه الجلسة محمية بصلاحياتك المعتمدة.</p>
+                <p class="kicker">أكّد هويتك أدناه. هذه الجلسة محمية بصلاحياتك المعتمدة.</p>
 
                 @if (session('error') || $errors->any())
                     <div class="login-alert" role="alert">

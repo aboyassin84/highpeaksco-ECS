@@ -8,6 +8,7 @@
     <meta http-equiv="Content-Language" content="{{ app()->getLocale() }}">
 
     <title>@yield('title', config('app.name', 'Laravel'))</title>
+    @include('partials.og-meta')
     @include('partials.pwa-head')
     <link rel="icon" href="{{ asset('logo.png') }}?v=hp2" type="image/png">
 
