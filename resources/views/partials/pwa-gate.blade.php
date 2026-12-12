@@ -77,4 +77,4 @@
         startUrl: @json($pwaLoggedIn ? url('/') : url('/login')),
     };
 </script>
-<script src="{{ \App\Support\PwaUrl::staticUrl('js/pwa-gate.js') }}?v=5"></script>
+<script src="{{ \App\Support\PwaUrl::staticUrl('js/pwa-gate.js') }}?v=6"></script>

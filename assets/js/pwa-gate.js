@@ -15,7 +15,11 @@
     const isFirefox = /firefox|fxios/i.test(ua);
     const isIosChrome = isIos && /crios|chrome|fxios/i.test(ua);
     const firefoxDesktop = isFirefox && !isAndroid && !isIos;
-    const LATER_MS = 3 * 24 * 60 * 60 * 1000;
+    function startOfTomorrow() {
+        const d = new Date();
+        d.setHours(24, 0, 0, 0);
+        return d.getTime();
+    }
 
     function deferredPrompt() {
         return window.__ecsDeferredPrompt || null;
@@ -44,7 +48,7 @@
     }
 
     function snooze(key) {
-        try { localStorage.setItem(key, String(Date.now() + LATER_MS)); } catch (e) {}
+        try { localStorage.setItem(key, String(startOfTomorrow())); } catch (e) {}
     }
 
     function installLater() {
