@@ -1,31 +1,21 @@
 (function () {
     const config = window.EcsPwa || {};
-    const gate = document.getElementById('pwaGate');
-    if (!gate) {
-        return;
-    }
-
-    const installBtn = document.getElementById('pwaInstallBtn');
     const dock = document.getElementById('pwaInstallDock');
     const dockBtn = document.getElementById('pwaInstallDockBtn');
     const dockLater = document.getElementById('pwaInstallDockLater');
-    const notifyBtn = document.getElementById('pwaNotifyBtn');
-    const installHint = document.getElementById('pwaInstallHint');
-    const notifyHint = document.getElementById('pwaNotifyHint');
-    const installStatus = document.getElementById('pwaInstallStatus');
-    const notifyStatus = document.getElementById('pwaNotifyStatus');
-    const installStep = document.getElementById('pwaStepInstall');
-    const notifyStep = document.getElementById('pwaStepNotify');
-    const errorBox = document.getElementById('pwaError');
+    const dockHint = document.getElementById('pwaDockHint');
+    const notifyDock = document.getElementById('pwaNotifyDock');
+    const notifyDockBtn = document.getElementById('pwaNotifyDockBtn');
+    const notifyDockLater = document.getElementById('pwaNotifyDockLater');
 
     const ua = navigator.userAgent || '';
     const isIos = /iphone|ipad|ipod/i.test(ua)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isAndroid = /android/i.test(ua);
     const isFirefox = /firefox|fxios/i.test(ua);
-    const isEdge = /edg/i.test(ua);
     const isIosChrome = isIos && /crios|chrome|fxios/i.test(ua);
     const firefoxDesktop = isFirefox && !isAndroid && !isIos;
+    const LATER_MS = 3 * 24 * 60 * 60 * 1000;
 
     function deferredPrompt() {
         return window.__ecsDeferredPrompt || null;
@@ -35,19 +25,7 @@
         return window.matchMedia('(display-mode: standalone)').matches
             || window.matchMedia('(display-mode: fullscreen)').matches
             || window.matchMedia('(display-mode: minimal-ui)').matches
-            || window.navigator.standalone === true
-            || document.referrer.includes('android-app://');
-    }
-
-    let relatedInstalled = false;
-
-    function markInstalled() {
-        try { localStorage.setItem('ecsInstalled', '1'); } catch (e) {}
-    }
-
-    function clearInstalledFlag() {
-        relatedInstalled = false;
-        try { localStorage.removeItem('ecsInstalled'); } catch (e) {}
+            || window.navigator.standalone === true;
     }
 
     function notificationState() {
@@ -57,159 +35,57 @@
         return Notification.permission;
     }
 
-    function showError(message) {
-        if (!errorBox) {
-            return;
+    function laterUntil(key) {
+        try {
+            return parseInt(localStorage.getItem(key) || '0', 10) || 0;
+        } catch (e) {
+            return 0;
         }
-        if (!message) {
-            errorBox.hidden = true;
-            errorBox.textContent = '';
-            return;
-        }
-        errorBox.hidden = false;
-        errorBox.textContent = message;
     }
 
-    function setStep(el, badge, done, label) {
-        el.classList.toggle('is-done', done);
-        badge.textContent = label;
+    function snooze(key) {
+        try { localStorage.setItem(key, String(Date.now() + LATER_MS)); } catch (e) {}
     }
 
-    function platformInstallCopy() {
-        if (actuallyInstalled()) {
-            return 'تم تثبيت التطبيق. أكمل الخطوة التالية: تشغيل الإشعارات.';
-        }
-        if (firefoxDesktop) {
-            return 'فايرفوكس على الكمبيوتر لا يدعم التثبيت كبرنامج. انتقل لتفعيل الإشعارات مباشرة.';
-        }
-        if (isFirefox && isAndroid) {
-            return 'فايرفوكس لا يدعم زر التثبيت داخل الصفحة. من القائمة ⋮ اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».';
-        }
-        if (isIosChrome) {
-            return 'على آيفون افتح الموقع من Safari ثم: مشاركة → إضافة إلى الشاشة الرئيسية.';
-        }
-        if (isIos) {
-            return 'من Safari: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وبعدها افتح التطبيق من الأيقونة.';
-        }
-        if (deferredPrompt()) {
-            return isEdge
-                ? 'اضغط «تثبيت التطبيق» ثم أكّد من نافذة Edge.'
-                : 'اضغط «تثبيت التطبيق» ثم أكّد من نافذة المتصفح.';
-        }
-        if (isAndroid) {
-            return 'من Chrome: اضغط التثبيت، أو من القائمة ⋮ «تثبيت التطبيق» / «إضافة إلى الشاشة الرئيسية».';
-        }
-        return 'اضغط تثبيت التطبيق. إن لم تظهر النافذة: أيقونة التثبيت في شريط العنوان أو القائمة ⋮.';
+    function installLater() {
+        return Date.now() < laterUntil('ecsInstallLaterUntil');
     }
 
-    function platformNotifyCopy() {
-        const state = notificationState();
-        if (state === 'unsupported') {
-            return 'هذا المتصفح لا يدعم الإشعارات. استخدم Chrome على أندرويد، أو Safari بعد تثبيت التطبيق على آيفون.';
-        }
-        if (state === 'granted') {
-            return 'الإشعارات مفعّلة على هذا الجهاز.';
-        }
-        if (state === 'denied') {
-            return 'تم رفض الإذن. من إعدادات التطبيق فعّل الإشعارات ثم أعد فتحه.';
-        }
-        return 'اضغط «تشغيل الإشعارات» واسمح بالإذن حتى تصلك الوثائق والرسائل على هذا الجهاز.';
-    }
-
-    function actuallyInstalled() {
-        return isStandalone() || relatedInstalled;
-    }
-
-    function installSatisfied() {
-        if (actuallyInstalled()) {
-            return true;
-        }
-        return firefoxDesktop;
-    }
-
-    function gateShouldShow() {
-        if (!config.loggedIn) {
-            return false;
-        }
-        const granted = notificationState() === 'granted';
-        if (isStandalone() && !granted && notificationState() !== 'unsupported') {
-            return true;
-        }
-        if (config.relaxGate && !isStandalone()) {
-            return false;
-        }
-        if (isIos && !isStandalone()) {
-            return true;
-        }
-        return !installSatisfied() || !granted;
-    }
-
-    function refreshUi() {
-        const installed = actuallyInstalled();
-        const granted = notificationState() === 'granted';
-        const prompt = deferredPrompt();
-        const installDone = installSatisfied();
-
-        setStep(installStep, installStatus, installDone, installDone ? 'تم' : 'مطلوب');
-        setStep(notifyStep, notifyStatus, granted, granted ? 'تم' : (notificationState() === 'denied' ? 'مرفوض' : 'مطلوب'));
-        installHint.textContent = platformInstallCopy();
-        notifyHint.textContent = platformNotifyCopy();
-
-        installStep.hidden = installDone && !firefoxDesktop ? true : false;
-        if (firefoxDesktop) {
-            installStep.hidden = true;
-        }
-        notifyStep.hidden = !installDone;
-
-        installBtn.hidden = installed;
-        installBtn.disabled = installed;
-        installBtn.textContent = prompt
-            ? 'تثبيت التطبيق'
-            : (isIos || isFirefox ? 'تعليمات التثبيت' : 'تثبيت التطبيق');
-
-        notifyBtn.disabled = granted || notificationState() === 'unsupported' || notificationState() === 'denied';
-
-        if (gateShouldShow()) {
-            gate.hidden = false;
-            document.body.style.overflow = 'hidden';
-        } else {
-            gate.hidden = true;
-            document.body.style.overflow = '';
-        }
-
-        refreshDock();
-        refreshNotifyDock();
-    }
-
-    function dockDismissed() {
-        try { return sessionStorage.getItem('ecsInstallDockOff') === '1'; } catch (e) { return false; }
-    }
-
-    function refreshNotifyDock() {
-        const bar = document.getElementById('pwaNotifyDock');
-        if (!bar) {
-            return;
-        }
-        const state = notificationState();
-        const show = !!config.loggedIn
-            && (isStandalone() || actuallyInstalled())
-            && state === 'default'
-            && gate.hidden;
-        bar.hidden = !show;
-        document.body.classList.toggle('pwa-notify-on', show);
+    function notifyLater() {
+        return Date.now() < laterUntil('ecsNotifyLaterUntil');
     }
 
     function refreshDock() {
         if (!dock) {
             return;
         }
-        const blockingGate = !gate.hidden;
-        const show = !actuallyInstalled() && !dockDismissed() && !blockingGate;
+        const show = !!config.loggedIn
+            && !isStandalone()
+            && !firefoxDesktop
+            && !installLater();
         dock.hidden = !show;
         document.body.classList.toggle('pwa-dock-on', show);
         if (dockBtn) {
             dockBtn.textContent = deferredPrompt() ? 'تثبيت' : (isIos ? 'طريقة التثبيت' : 'تثبيت');
         }
+    }
+
+    function refreshNotifyDock() {
+        if (!notifyDock) {
+            return;
+        }
+        const state = notificationState();
+        const show = !!config.loggedIn
+            && isStandalone()
+            && state === 'default'
+            && !notifyLater();
+        notifyDock.hidden = !show;
+        document.body.classList.toggle('pwa-notify-on', show);
+    }
+
+    function refreshUi() {
+        refreshDock();
+        refreshNotifyDock();
     }
 
     async function promptInstall() {
@@ -225,33 +101,17 @@
             }
             return;
         }
-        refreshUi();
-        if (firefoxDesktop) {
-            markInstalled();
-            refreshUi();
-            return;
-        }
-        if (isFirefox && isAndroid) {
-            showError('من قائمة فايرفوكس ⋮ اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».');
-            return;
-        }
-        const hint = isIos
-            ? 'استخدم Safari: مشاركة → إضافة إلى الشاشة الرئيسية.'
-            : (isFirefox && isAndroid
-                ? 'من قائمة فايرفوكس ⋮ اختر تثبيت أو إضافة إلى الشاشة الرئيسية.'
-                : 'من Chrome أو Edge: أيقونة التثبيت في الشريط أو القائمة ⋮ ثم تثبيت التطبيق.');
-        showError(hint);
-        const dockHint = document.getElementById('pwaDockHint');
+        const hint = isIosChrome
+            ? 'على آيفون افتح الموقع من Safari ثم: مشاركة → إضافة إلى الشاشة الرئيسية.'
+            : (isIos
+                ? 'من Safari: مشاركة → إضافة إلى الشاشة الرئيسية، ثم افتح التطبيق من الأيقونة.'
+                : (isFirefox && isAndroid
+                    ? 'من قائمة فايرفوكس ⋮ اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».'
+                    : 'من Chrome أو Edge: أيقونة التثبيت في الشريط أو القائمة ⋮ ثم تثبيت التطبيق.'));
         if (dockHint) {
             dockHint.textContent = hint;
         }
-        if (!config.relaxGate && gate.hidden) {
-            gate.hidden = false;
-            notifyStep.hidden = true;
-            installStep.hidden = false;
-            document.body.style.overflow = 'hidden';
-            refreshDock();
-        }
+        refreshUi();
     }
 
     function urlBase64ToUint8Array(base64String) {
@@ -267,20 +127,10 @@
 
     async function registerWorker() {
         if (!('serviceWorker' in navigator)) {
-            throw new Error('المتصفح لا يدعم Service Worker');
+            return null;
         }
         const options = config.swScope ? { scope: config.swScope } : {};
-        const registration = await navigator.serviceWorker.register(config.swUrl, options);
-        if (registration.installing) {
-            await new Promise(function (resolve) {
-                const worker = registration.installing;
-                worker.addEventListener('statechange', function () {
-                    if (worker.state === 'installed' || worker.state === 'activated') {
-                        resolve();
-                    }
-                });
-            });
-        }
+        await navigator.serviceWorker.register(config.swUrl, options);
         return navigator.serviceWorker.ready;
     }
 
@@ -310,31 +160,26 @@
             body: JSON.stringify(subscription.toJSON()),
         });
         if (!response.ok) {
-            throw new Error('تعذر حفظ الاشتراك على السيرفر. سجّل الدخول ثم أعد تشغيل الإشعارات من داخل التطبيق.');
+            throw new Error('تعذر حفظ الاشتراك على السيرفر.');
         }
         try { localStorage.removeItem('ecsPushSub'); } catch (e) {}
     }
 
     async function enableNotifications() {
-        showError('');
+        if (!isStandalone()) {
+            refreshUi();
+            return;
+        }
+        if (!('Notification' in window)) {
+            refreshUi();
+            return;
+        }
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+            refreshUi();
+            return;
+        }
         try {
-            if (!('Notification' in window)) {
-                showError('المتصفح لا يدعم الإشعارات.');
-                refreshUi();
-                return;
-            }
-            if (isIos && !isStandalone()) {
-                showError('على آيفون يجب تثبيت التطبيق من Safari أولاً ثم فتحه من الأيقونة.');
-                refreshUi();
-                return;
-            }
-            const permission = await Notification.requestPermission();
-            if (permission !== 'granted') {
-                showError('لم يتم السماح بالإشعارات. اضغط السماح عندما تظهر النافذة.');
-                refreshUi();
-                return;
-            }
-
             const registration = await registerWorker();
             if (registration && config.vapidPublicKey && registration.pushManager) {
                 const options = {
@@ -354,97 +199,59 @@
                     subscription = await registration.pushManager.subscribe(options);
                 }
                 await persistSubscription(subscription);
-            } else if (!config.vapidPublicKey) {
-                showError('مفاتيح الإشعارات غير مضافة على السيرفر (VAPID).');
             }
-        } catch (error) {
-            showError(error && error.message ? error.message : 'فشل تفعيل الإشعارات');
-        }
+        } catch (e) {}
         refreshUi();
     }
 
     function afterInstalled() {
-        markInstalled();
         window.__ecsDeferredPrompt = null;
-        showError('');
         refreshUi();
-        const startUrl = config.startUrl || window.location.href;
-        let opened = null;
-        try {
-            opened = window.open(startUrl, '_blank');
-        } catch (e) {}
-        if (!opened) {
-            showError('ثُبّت التطبيق. إن لم يفتح تلقائياً اضغط أيقونته على الشاشة الرئيسية ثم شغّل الإشعارات من داخله.');
-        }
     }
 
     window.addEventListener('beforeinstallprompt', function (event) {
         event.preventDefault();
         window.__ecsDeferredPrompt = event;
-        clearInstalledFlag();
         refreshUi();
     });
     window.addEventListener('ecs-install-ready', refreshUi);
     window.addEventListener('appinstalled', afterInstalled);
 
-    installBtn.addEventListener('click', promptInstall);
     if (dockBtn) {
         dockBtn.addEventListener('click', promptInstall);
     }
     if (dockLater) {
         dockLater.addEventListener('click', function () {
-            try { sessionStorage.setItem('ecsInstallDockOff', '1'); } catch (e) {}
+            snooze('ecsInstallLaterUntil');
             refreshDock();
         });
     }
-
-    notifyBtn.addEventListener('click', function () {
-        enableNotifications();
-    });
-    const notifyDockBtn = document.getElementById('pwaNotifyDockBtn');
     if (notifyDockBtn) {
         notifyDockBtn.addEventListener('click', function () {
             enableNotifications();
         });
     }
+    if (notifyDockLater) {
+        notifyDockLater.addEventListener('click', function () {
+            snooze('ecsNotifyLaterUntil');
+            refreshNotifyDock();
+        });
+    }
 
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') {
-            if (isStandalone()) {
-                markInstalled();
-            }
             refreshUi();
         }
     });
 
-    if (isStandalone()) {
-        markInstalled();
-    } else {
-        clearInstalledFlag();
-        if (navigator.getInstalledRelatedApps) {
-            navigator.getInstalledRelatedApps().then(function (apps) {
-                relatedInstalled = Array.isArray(apps) && apps.some(function (app) {
-                    return app && app.platform === 'webapp';
-                });
-                if (relatedInstalled) {
-                    markInstalled();
-                }
-                refreshUi();
-            }).catch(function () {});
-        }
-    }
+    registerWorker().then(refreshUi).catch(refreshUi);
 
-    registerWorker().then(refreshUi).catch(function (error) {
-        showError(error && error.message ? error.message : 'تعذر تسجيل Service Worker');
-        refreshUi();
-    });
-
-    if (config.loggedIn && installSatisfied() && notificationState() === 'granted') {
+    if (config.loggedIn && isStandalone() && notificationState() === 'granted') {
         enableNotifications();
     } else if (config.loggedIn) {
         try {
             const pending = localStorage.getItem('ecsPushSub');
-            if (pending) {
+            if (pending && isStandalone()) {
                 persistSubscription({ toJSON: function () { return JSON.parse(pending); } }).catch(function () {});
             }
         } catch (e) {}
@@ -462,4 +269,6 @@
             },
         }).catch(function () {});
     }
+
+    refreshUi();
 })();
